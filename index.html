@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="UTF-8">
-	<title>Eotne 0.8.4</title>
+	<title>Eotne 0.9.0</title>
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 		body { font-family: "Microsoft YaHei", sans-serif; overflow: hidden; }
@@ -174,10 +174,43 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 			<a href="#" class="btn-close-page" onclick="showNewTab(); return false;">返回 ✕</a>
 		</div>
 		<div class="item"><a href="#" id="menu-newtab">新建标签页</a></div>
-		<div class="item"><a href="#" id="menu-incognito">无痕模式</a></div> <!-- 0.8新增 -->
+		<div class="item"><a href="#" id="menu-incognito">无痕模式</a></div>
+		<div class="item"><a href="#" id="menu-accessibility">无障碍模式</a></div>
+		<div class="item"><a href="#" id="menu-safety">安全拦截</a></div>
+		<div class="item"><a href="#" id="menu-theme">浅色/深色模式</a></div>
 		<div class="item"><a href="#" id="menu-devtools">开发者工具</a></div>
 		<div class="item"><a href="#" onclick="closeAllPages()">关闭</a></div>
 	</div>
+
+<div id="page-accessibility" class="page">
+    <div class="page-header">
+        <h2>无障碍模式</h2>
+        <a href="#" class="btn-close-page" onclick="showNewTab(); return false;">返回 ✕</a>
+    </div>
+    <div class="item" style="border-bottom: none; padding-top: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="toggle-speech"> 点击页面文字/按钮时朗读
+        </label>
+    </div>
+    <div class="item" style="border-bottom: none; padding-top: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="toggle-high-contrast"> 强制开启高对比度模式
+        </label>
+    </div>
+</div>
+
+<div id="page-safety" class="page">
+    <div class="page-header">
+        <h2>安全拦截</h2>
+        <a href="#" class="btn-close-page" onclick="showNewTab(); return false;">返回 ✕</a>
+    </div>
+    <div class="item" style="border-bottom: none; padding-top: 10px;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="toggle-safety" checked> 开启危险网站风险提示
+        </label>
+        <p style="font-size: 12px; color: #888; margin-top: 10px;">开启后，访问已知风险网站将弹出极简拦截警告。</p>
+    </div>
+</div>
 
 	<div id="error-page">
 		<div class="title" id="error-title"></div>
@@ -606,6 +639,119 @@ function go() {
 		}
 
 		window.onload = function() {
+
+let isSpeechEnabled = false;
+
+document.getElementById('toggle-speech').addEventListener('change', (e) => {
+    isSpeechEnabled = e.target.checked;
+    if (isSpeechEnabled) speakText("无障碍朗读功能已开启");
+});
+
+function speakText(text) {
+    if (!isSpeechEnabled) return;
+    if ('speechSynthesis' in window && text) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (!isSpeechEnabled) return;
+    let text = e.target.innerText || e.target.value || e.target.getAttribute('title');
+    if (text && text.trim() !== '') {
+        if (text.length > 70) text = text.substring(0, 70) + "...";
+        speakText(text);
+    }
+});
+
+let isAutoThemeOn = localStorage.getItem('autoTheme') === 'true';
+let themeCheckTimer = null;
+
+function applyAutoTheme() {
+    if (!isAutoThemeOn) return;
+    const hour = new Date().getHours();
+    if (hour >= 18 || hour < 7) {
+        document.body.classList.add('incognito'); 
+    } else {
+        document.body.classList.remove('incognito');
+    }
+}
+
+if (isAutoThemeOn) {
+    applyAutoTheme();
+    themeCheckTimer = setInterval(applyAutoTheme, 60000);
+}
+
+document.getElementById('menu-theme').onclick = () => {
+    if (isAutoThemeOn) {
+        modal('提示', '当前已开启日夜跟随模式，是否关闭？', [
+            { text: '关闭', action: () => {
+                isAutoThemeOn = false;
+                localStorage.setItem('autoTheme', 'false');
+                clearInterval(themeCheckTimer);
+                document.body.classList.remove('incognito');
+                closeModal();
+            }},
+            { text: '取消', action: closeModal }
+        ]);
+        return;
+    }
+
+    modal('浅色/深色模式', '是否进行浅色/深色模式？<br>进行后，页面将跟随日夜切换颜色。', [
+        { text: '确定', action: () => {
+            isAutoThemeOn = true;
+            localStorage.setItem('autoTheme', 'true');
+            applyAutoTheme(); 
+            themeCheckTimer = setInterval(applyAutoTheme, 60000); 
+            closeModal();
+        }},
+        { text: '取消', action: closeModal }
+    ]);
+};
+
+const oldGo = go; 
+window.go = function() {
+    let text = document.getElementById('url').value.trim();
+    const isSafetyOn = document.getElementById('toggle-safety').checked;
+    
+    if (isSafetyOn && text) {
+        let riskWarning = "";
+        
+        
+        if (/^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(text)) {
+            riskWarning = "你正在访问一个直接使用 IP 地址的网站，此类网站常用于规避审查或传播恶意软件。";
+        }
+        
+        else if (/(login|verify|update|bank|account)/i.test(text)) {
+            try{
+                let tempUrl = text.toLowerCase().startsWith('http') ? text : 'http://' + text;
+                const urlObj = new URL(tempUrl);
+                const host = urlObj.hostname;
+                if(/(login|verify|update|bank|account)/i.test(host)){
+                    riskWarning = "此网址包含敏感的账户或验证信息，可能是伪造的钓鱼网站，请确认你输入的是正确网址。";
+                }
+            }catch(err){
+                riskWarning = "此网址包含敏感的账户或验证信息，可能是伪造的钓鱼网站，请确认你输入的是正确网址。";
+            }
+        }
+        
+        if (riskWarning !== "") {
+            modal('安全提示', riskWarning + '<br><br>如果你确实需要访问该网站，请谨慎访问。', [
+                { text: '返回主页', action: () => { closeModal(); showNewTab(); } },
+                { text: '仍要访问', action: () => { closeModal(); oldGo(); } }
+            ]);
+            return; 
+        }
+    }
+    
+    oldGo(); 
+};
+
+
+document.getElementById('menu-accessibility').onclick = () => showPage('accessibility');
+document.getElementById('menu-safety').onclick = () => showPage('safety');
 
 			document.getElementById('btn-bookmarks').onclick = () => { window.electronAPI.hideWebView(); showPage('bookmarks'); };
 			document.getElementById('btn-history').onclick = () => { window.electronAPI.hideWebView(); showPage('history'); };

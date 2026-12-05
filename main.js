@@ -326,8 +326,11 @@ ipcMain.on('clear-history', (e) => {
 ipcMain.on('get-downloads', (e) => { e.sender.send('download-update', downloads); });
 
 ipcMain.on('open-file', (e, p) => {
-    if (p && fs.existsSync(p)) shell.openPath(p);
-    else e.sender.send('open-fail', '文件不存在，无法打开');
+    if (p && fs.existsSync(p)) {
+        shell.showItemInFolder(p);
+    } else {
+        e.sender.send('file-lost', '文件找不到，因为可能已丢失或被移动，也或者被改动，请检查本地下载目录。');
+    }
 });
 
 ipcMain.on('delete-file', (e, id) => {

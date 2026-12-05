@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="UTF-8">
-	<title>Eotne 0.9.0</title>
+	<title>Eotne 0.9.1</title>
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 		body { font-family: "Microsoft YaHei", sans-serif; overflow: hidden; }
@@ -253,7 +253,7 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 			restoreFile: (id) => ipcRenderer.send('restore-file', id),
 			permDeleteFile: (id) => ipcRenderer.send('perm-delete-file', id),
 			openDevTools: () => ipcRenderer.send('open-dev-tools'),
-			toggleIncognito: (status) => ipcRenderer.send('toggle-incognito', status), // 0.8新增
+			toggleIncognito: (status) => ipcRenderer.send('toggle-incognito', status),
 			
 			onURLChange: (callback) => ipcRenderer.on('url-changed', (event, url) => callback(url)),
 			onBookmarkUpdate: (callback) => ipcRenderer.on('bookmark-update', (event, bookmarks) => callback(bookmarks)),
@@ -264,7 +264,7 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 			onDownloadProgress: (callback) => ipcRenderer.on('download-progress', (event, data) => callback(data)),
 			onDownloadSuccess: (callback) => ipcRenderer.on('download-success', (event, data) => callback(data)),
 			onDownloadFailed: (callback) => ipcRenderer.on('download-failed', (event, data) => callback(data)),
-			onOpenFail: (callback) => ipcRenderer.on('open-fail', (event, msg) => callback(msg)),
+			onFileLost: (callback) => ipcRenderer.on('file-lost', (event, msg) => callback(msg)),
 			onBookmarkTip: (callback) => ipcRenderer.on('bookmark-tip', (event, msg) => callback(msg))
 		};
 
@@ -275,7 +275,7 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 		let dlProgressOpen = false;
 
 		let is12HourFormat = localStorage.getItem('timeFormat') === '12';
-		let isIncognito = false; // 0.8新增：无痕状态
+		let isIncognito = false;
 
 		function updateClock() {
 			const now = new Date();
@@ -941,8 +941,8 @@ document.getElementById('add-shortcut-btn').onclick = (e) => {
 				modal('下载失败', '下载未能完成，原因：' + data.error, [{ text: '关闭', action: closeModal }]);
 			});
 
-			window.electronAPI.onOpenFail((msg) => {
-				modal('提示', msg, [{ text: '确定', action: closeModal }]);
+			window.electronAPI.onFileLost((msg) => {
+				modal('提示', msg, [{ text: '好的', action: closeModal }]);
 			});
 
 			window.electronAPI.onBookmarkTip((msg) => {

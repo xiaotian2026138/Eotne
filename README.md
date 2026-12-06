@@ -102,5 +102,15 @@ Eotne 版本号：（填写你 Eotne 的实际版本号）
 ## 反馈建议时间
 每周周日至周五提交问题与建议，作者统一在周六进行修复、迭代与新增功能。
 
+## 截图
+<img width="1567" height="945" alt="image" src="https://github.com/user-attachments/assets/9d1cec26-b97b-40f9-9312-a1eb4ee9b595" />
+
+<img width="1571" height="930" alt="image" src="https://github.com/user-attachments/assets/5723a5d7-ff08-4fde-b75d-1e0ac4e888cb" />
+
+<img width="1572" height="857" alt="image" src="https://github.com/user-attachments/assets/e461284c-442a-4ea9-8d6f-dd45f1837e32" />
+
+
+
+
 ## 开源协议
 本项目采用 [MIT License](LICENSE) 开源协议。

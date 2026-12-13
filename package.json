@@ -1,6 +1,6 @@
 {
   "name": "eotne",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Eotne Browser",
   "author": "xiaotian",
   "main": "main.js",
@@ -16,7 +16,8 @@
     "appId": "com.xiaotian.eotne",
     "productName": "Eotne",
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/Eotne.ico"
     }
   }
 }

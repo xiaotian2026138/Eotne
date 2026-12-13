@@ -17,6 +17,14 @@ const DOWNLOADS_FILE = path.join(DATA_DIR, 'downloads.json');
 const errorData = require('./error_data.js');
 
 const ERR_MAP = {
+    '400': '400', '401': '401', '402': '402', '403': '403', '404': '404',
+    '405': '405', '406': '406', '407': '407', '408': '408', '409': '409',
+    '410': '410', '411': '411', '412': '412', '413': '413', '414': '414',
+    '415': '415', '416': '416', '417': '417', '418': '418', '421': '421',
+    '422': '422', '423': '423', '424': '424', '425': '425', '426': '426',
+    '428': '428', '429': '429', '431': '431', '451': '451',
+    '500': '500', '501': '501', '502': '502', '503': '503', '504': '504',
+    '505': '505', '506': '506', '507': '507', '508': '508', '510': '510', '511': '511',
     '-2': 'ERR_FAILED', '-3': 'ERR_ABORTED', '-6': 'ERR_FILE_NOT_FOUND', '-7': 'ERR_TIMED_OUT',
     '-9': 'ERR_UNEXPECTED', '-10': 'ERR_ACCESS_DENIED', '-15': 'ERR_SOCKET_NOT_CONNECTED',
     '-20': 'ERR_BLOCKED_BY_CLIENT', '-21': 'ERR_NETWORK_CHANGED', '-100': 'ERR_CONNECTION_CLOSED',
@@ -70,6 +78,7 @@ function cleanOldHistory() {
 function createWindow() {
     win = new BrowserWindow({
         width: 1280, height: 800,
+        icon: path.join(__dirname, 'build/Eotne.ico'),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: true,
@@ -85,6 +94,7 @@ function createWindow() {
             views[activeTab].view.setBounds(getWebBounds());
         }
     });
+
 
 win.on('restore', () => {
     if (win && !win.isDestroyed() && views[activeTab]) {
@@ -221,7 +231,7 @@ view.webContents.on('did-navigate', (e, u) => {
     });
 
     view.webContents.on('did-get-response-details', (e, status, newURL, originalURL, httpResponseCode) => {
-        if (!(views[activeTab] && views[activeTab].view === view) || newURL !== originalURL) return;
+        if (!(views[activeTab] && views[activeTab].view === view)) return;
         if (httpResponseCode >= 400 && httpResponseCode < 600) {
             let errInfo = errorData[httpResponseCode] || errorData['未知错误'];
             if (win && !win.isDestroyed()) {

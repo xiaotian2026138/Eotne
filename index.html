@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="UTF-8">
-	<title>Eotne 0.9.1</title>
+	<title>Eotne 1.0.0</title>
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 		body { font-family: "Microsoft YaHei", sans-serif; overflow: hidden; }
@@ -36,14 +36,49 @@
 		#newtab-page { display: block; position: absolute; top: 73px; left: 0; right: 0; bottom: 0; background: #fff; padding: 60px 20px; text-align: center; z-index: 10; }
 		
 		/* 时钟加入 pointer 提示可长按 */
-		#clock { font-size: 48px; color: #333; margin-bottom: 60px; cursor: pointer; user-select: none; display: inline-block; padding: 10px; }
-		
-		#shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 20px; max-width: 500px; margin: 0 auto; }
-		.shortcut { width: 80px; cursor: pointer; text-align: center; position: relative; -webkit-user-select: none; user-select: none; }
-		.icon-container { width: 48px; height: 48px; margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; }
-		.icon-container img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-		.icon-text { font-size: 20px; font-weight: bold; color: #3b7ddd; pointer-events: none; }
-		.shortcut div { font-size: 14px; color: #333; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+#newtab-page { display: block; position: absolute; top: 73px; left: 0; right: 0; bottom: 0; background: #fff; padding: 80px 20px 40px; text-align: center; z-index: 10; overflow-y: auto; }
+
+#nt-top { margin-bottom: 40px; }
+#clock { font-size: 64px; color: #222; font-weight: 300; letter-spacing: 2px; cursor: pointer; user-select: none; display: inline-block; padding: 6px 10px; }
+#nt-date { font-size: 15px; color: #888; margin-top: 8px; }
+#nt-greeting { font-size: 14px; color: #aaa; margin-top: 4px; }
+
+#big-search-wrap { max-width: 560px; margin: 0 auto 56px auto; }
+#big-search {
+  width: 100%; height: 50px; padding: 0 22px;
+  border: 1px solid #ddd; border-radius: 25px;
+  font-size: 15px; outline: none; background: #fff; color: #333;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#big-search:focus { border-color: #3b7ddd; box-shadow: 0 2px 14px rgba(59,125,221,0.18); }
+#big-search::placeholder { color: #bbb; }
+
+#shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; gap: 24px 20px; max-width: 520px; margin: 0 auto; }
+.shortcut { width: 88px; cursor: pointer; text-align: center; position: relative; -webkit-user-select: none; user-select: none; padding: 10px 4px; border-radius: 10px; transition: background 0.15s, transform 0.15s; }
+.shortcut:hover { background: #f5f7fa; transform: translateY(-2px); }
+.icon-container { width: 56px; height: 56px; margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; }
+.icon-container img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.icon-text { font-size: 22px; font-weight: bold; color: #3b7ddd; pointer-events: none; }
+.shortcut div { font-size: 13px; color: #444; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+
+#add-shortcut-btn { display: inline-block; width: 50px; height: 50px; line-height: 46px; border-radius: 50%; background: #f2f2f2; color: #999; font-size: 24px; text-decoration: none; transition: 0.2s; }
+#add-shortcut-btn:hover { background: #e6e6e6; color: #666; }
+
+#nt-footer { position: absolute; bottom: 16px; left: 0; right: 0; font-size: 12px; color: #bbb; }
+
+/* 深色/无痕适配 */
+body.incognito #newtab-page { background: #1e1e1e !important; }
+body.incognito #clock { color: #f0f0f0 !important; }
+body.incognito #nt-date { color: #aaa !important; }
+body.incognito #nt-greeting { color: #888 !important; }
+body.incognito #big-search { background: #2a2a2a; color: #eee; border-color: #444; }
+body.incognito #big-search::placeholder { color: #777; }
+body.incognito .shortcut div { color: #ddd !important; }
+body.incognito .shortcut:hover { background: #2d2d2d; }
+body.incognito #add-shortcut-btn { background: #2d2d2d; color: #888; }
+body.incognito #add-shortcut-btn:hover { background: #3a3a3a; }
+body.incognito #nt-footer { color: #666 !important; }
 
 		.download-tabs { display: flex; margin-bottom: 14px; border-bottom: 1px solid #ccc; }
 		.download-tabs div { padding: 8px 16px; cursor: pointer; font-size: 13px; }
@@ -123,13 +158,24 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 		<button id="btn-menu">☰</button>
 	</div>
 
-	<div id="newtab-page">
-		<div id="clock">00:00</div>
-		<div id="shortcuts"></div>
-		<div style="margin-top: 40px;">
-			<a href="#" id="add-shortcut-btn">+</a>
-		</div>
-	</div>
+<div id="newtab-page">
+  <div id="nt-top">
+    <div id="clock">00:00</div>
+    <div id="nt-date"></div>
+    <div id="nt-greeting"></div>
+  </div>
+
+  <div id="big-search-wrap">
+    <input id="big-search" type="text" placeholder="输入搜索词…" autocomplete="off">
+  </div>
+
+  <div id="shortcuts"></div>
+
+  <div style="margin-top: 40px;">
+    <a href="#" id="add-shortcut-btn">+</a>
+  </div>
+
+</div>
 
 	<div id="page-bookmarks" class="page">
 		<div class="page-header">
@@ -484,6 +530,40 @@ function go() {
 		let pressTimer = null;
 		let isLongPress = false;
 
+function updateDateGreeting() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const week = ['日','一','二','三','四','五','六'][now.getDay()];
+    const dateEl = document.getElementById('nt-date');
+    if (dateEl) dateEl.textContent = `${y}年${m}月${d}日 星期${week}`;
+
+    const h = now.getHours();
+    let greeting = '夜深了';
+    if (h >= 5 && h < 9) greeting = '早上好';
+    else if (h >= 9 && h < 12) greeting = '上午好';
+    else if (h >= 12 && h < 14) greeting = '中午好';
+    else if (h >= 14 && h < 18) greeting = '下午好';
+    else if (h >= 18 && h < 23) greeting = '晚上好';
+    const gEl = document.getElementById('nt-greeting');
+    if (gEl) gEl.textContent = greeting;
+}
+updateDateGreeting();
+setInterval(updateDateGreeting, 60000);
+
+const bigSearch = document.getElementById('big-search');
+if (bigSearch) {
+    bigSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const q = bigSearch.value.trim();
+            if (!q) return;
+            window.electronAPI.loadURL('https://www.bing.com/search?q=' + encodeURIComponent(q));
+            bigSearch.value = '';
+        }
+    });
+}
+
 		function renderShortcuts() {
 			const container = document.getElementById('shortcuts');
 			container.innerHTML = '';
@@ -679,9 +759,19 @@ function applyAutoTheme() {
     }
 }
 
+let themeTimer = null;
+
+function triggerThemeCheck() {
+    if (!isAutoThemeOn) return;
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(() => {
+        applyAutoTheme();
+    }, 300); 
+}
+
 if (isAutoThemeOn) {
     applyAutoTheme();
-    themeCheckTimer = setInterval(applyAutoTheme, 60000);
+    window.addEventListener('resize', triggerThemeCheck);
 }
 
 document.getElementById('menu-theme').onclick = () => {
@@ -888,10 +978,6 @@ document.getElementById('add-shortcut-btn').onclick = (e) => {
 
 			// 监听后台发送过来的 URL 变化和报错
 			window.electronAPI.onURLChange((newUrl) => {
-
- 
-        
-
 				url.value = newUrl;
 				if (newUrl === 'about:blank' || newUrl === '') showNewTab();
 				else closeAllPages();

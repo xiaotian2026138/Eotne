@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="UTF-8">
-	<title>Eotne 1.0.0</title>
+	<title>Eotne 1.0.1</title>
 	<style>
 		* { margin: 0; padding: 0; box-sizing: border-box; }
 		body { font-family: "Microsoft YaHei", sans-serif; overflow: hidden; }
@@ -136,6 +136,16 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 
                 #error-page.unsupported .title, #error-page.unsupported .code, #error-page.unsupported .reason { color: #333 !important; }
 
+#ctx-menu {
+  position: fixed; z-index: 100000; display: none;
+  background: #fff; border: 1px solid #ccc; border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 4px 0; min-width: 140px;
+  font-size: 13px;
+}
+#ctx-menu div { padding: 8px 16px; cursor: pointer; }
+#ctx-menu div:hover { background: #f0f0f0; }
+body.incognito #ctx-menu { background: #2d2d2d; border-color: #444; color: #eee; }
+body.incognito #ctx-menu div:hover { background: #3c3c3c; }
 
 	</style>
 </head>
@@ -275,6 +285,8 @@ body.incognito .btn-close-page, body.incognito .add-btn { color: #ccc !important
 			<div class="modal-buttons" id="modal-buttons"></div>
 		</div>
 	</div>
+
+        <div id="ctx-menu"></div>
 
 	<script>
 		const ipcRenderer = require('electron').ipcRenderer;
@@ -615,28 +627,45 @@ if (bigSearch) {
 			});
 		}
 
-		function showContextMenu(index, event) {
-			const s = customShortcuts[index];
-			const isFixed = s.fixed === true;
-			
-			const btnOk = {
-				text: '重命名',
-				action: () => {
-					closeModal();
-					setTimeout(() => showRenameShortcutModal(index), 100);
-				}
-			};
+function showContextMenu(index, event) {
+  const s = customShortcuts[index];
+  const isFixed = s.fixed === true;
+  const menu = document.getElementById('ctx-menu');
+  menu.innerHTML = '';
 
-			const btnCancel = { text: '取消', action: closeModal };
+  const addItem = (text, fn) => {
+    const d = document.createElement('div');
+    d.textContent = text;
+    d.onclick = (e) => { e.stopPropagation(); menu.style.display = 'none'; fn(); };
+    menu.appendChild(d);
+  };
 
-			const btns = isFixed ? [btnOk, btnCancel] : [
-				btnOk,
-				{ text: '删除此快捷方式', action: () => { closeModal(); deleteShortcut(index); } },
-				btnCancel
-			];
+  addItem('重命名', () => showRenameShortcutModal(index));
+  if (!isFixed) addItem('删除', () => deleteShortcut(index));
 
-			modal('操作快捷方式', `你要对“${s.name}”做什么？`, btns);
-		}
+  menu.style.display = 'block';
+  ctxJustOpened = true;
+  menu.style.left = event.clientX + 'px';
+  menu.style.top = event.clientY + 'px';
+}
+
+let ctxJustOpened = false;
+
+document.addEventListener('mousedown', () => {
+  const menu = document.getElementById('ctx-menu');
+  if (menu) menu.style.display = 'none';
+});
+
+document.addEventListener('click', () => {
+  const menu = document.getElementById('ctx-menu');
+  if (!menu || menu.style.display !== 'block') return;
+
+  if (ctxJustOpened) {
+    ctxJustOpened = false;
+    return;
+  }
+  menu.style.display = 'none';
+});
 
 		function deleteShortcut(index) {
 			customShortcuts.splice(index, 1);
@@ -1077,6 +1106,7 @@ window.electronAPI.onShowError((data) => {
 renderShortcuts();
 
 };
+
 	</script>
 </body>
 </html>
